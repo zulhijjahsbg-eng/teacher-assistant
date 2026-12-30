@@ -2152,17 +2152,27 @@ function ReportsView({ attendanceSessions, journals, observations, assessments, 
 // ============================================================================
 function SettingsView({ profile, setProfile, user, showToast }) {
   const [form, setForm] = useState(profile);
+  const [isDirty, setIsDirty] = useState(false);
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [pwLoading, setPwLoading] = useState(false);
 
+  // Sinkronkan form dari cloud hanya jika pengguna belum sedang mengetik/mengubah
   useEffect(() => {
-    setForm(profile);
-  }, [profile]);
+    if (!isDirty) {
+      setForm(profile);
+    }
+  }, [profile, isDirty]);
+
+  const handleFieldChange = (field, value) => {
+    setIsDirty(true);
+    setForm((prev) => ({ ...prev, [field]: value }));
+  };
 
   const handleSave = (e) => {
     e.preventDefault();
     setProfile(form);
+    setIsDirty(false);
     showToast('Profil guru dan pengaturan tersimpan');
   };
 
@@ -2195,30 +2205,30 @@ function SettingsView({ profile, setProfile, user, showToast }) {
       <form onSubmit={handleSave} className="bg-white rounded-xl border border-slate-200 p-5 shadow-sm space-y-4">
         <div>
           <label className="block text-xs font-semibold text-slate-600 mb-1">Nama Guru</label>
-          <input type="text" value={form.teacherName} onChange={(e) => setForm({ ...form, teacherName: e.target.value })} className="w-full border rounded-lg px-3 py-2 text-sm" />
+          <input type="text" value={form.teacherName} onChange={(e) => handleFieldChange('teacherName', e.target.value)} className="w-full border rounded-lg px-3 py-2 text-sm" />
         </div>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
           <div>
             <label className="block text-xs font-semibold text-slate-600 mb-1">NIP / NIK (opsional)</label>
-            <input type="text" value={form.nip} onChange={(e) => setForm({ ...form, nip: e.target.value })} className="w-full border rounded-lg px-3 py-2 text-sm" />
+            <input type="text" value={form.nip} onChange={(e) => handleFieldChange('nip', e.target.value)} className="w-full border rounded-lg px-3 py-2 text-sm" />
           </div>
           <div>
             <label className="block text-xs font-semibold text-slate-600 mb-1">NUPTK (opsional)</label>
-            <input type="text" value={form.nuptk} onChange={(e) => setForm({ ...form, nuptk: e.target.value })} className="w-full border rounded-lg px-3 py-2 text-sm" />
+            <input type="text" value={form.nuptk} onChange={(e) => handleFieldChange('nuptk', e.target.value)} className="w-full border rounded-lg px-3 py-2 text-sm" />
           </div>
         </div>
         <div>
           <label className="block text-xs font-semibold text-slate-600 mb-1">Nama Madrasah / Sekolah</label>
-          <input type="text" value={form.schoolName} onChange={(e) => setForm({ ...form, schoolName: e.target.value })} className="w-full border rounded-lg px-3 py-2 text-sm" />
+          <input type="text" value={form.schoolName} onChange={(e) => handleFieldChange('schoolName', e.target.value)} className="w-full border rounded-lg px-3 py-2 text-sm" />
         </div>
         <div className="grid grid-cols-2 gap-3">
           <div>
             <label className="block text-xs font-semibold text-slate-600 mb-1">Tahun Pelajaran</label>
-            <input type="text" value={form.academicYear} onChange={(e) => setForm({ ...form, academicYear: e.target.value })} className="w-full border rounded-lg px-3 py-2 text-sm" />
+            <input type="text" value={form.academicYear} onChange={(e) => handleFieldChange('academicYear', e.target.value)} className="w-full border rounded-lg px-3 py-2 text-sm" />
           </div>
           <div>
             <label className="block text-xs font-semibold text-slate-600 mb-1">Semester</label>
-            <select value={form.semester} onChange={(e) => setForm({ ...form, semester: e.target.value })} className="w-full border rounded-lg px-3 py-2 text-sm bg-white">
+            <select value={form.semester} onChange={(e) => handleFieldChange('semester', e.target.value)} className="w-full border rounded-lg px-3 py-2 text-sm bg-white">
               <option value="Ganjil">Ganjil</option>
               <option value="Genap">Genap</option>
             </select>
