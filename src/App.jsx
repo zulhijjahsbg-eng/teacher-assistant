@@ -132,7 +132,7 @@ async function exportTableToPDF(filename, title, headers, rows) {
 }
 
 async function callAIAssist(rawText, contextLabel) {
-  const apiKey = '';
+  const apiKey = import.meta.env.VITE_GEMINI_API_KEY || '';
   const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`;
   const prompt = `Rapikan redaksi kalimat berikut untuk keperluan ${contextLabel} administrasi guru madrasah. Gunakan bahasa Indonesia yang formal, objektif, dan profesional tanpa mengarang fakta baru. Kembalikan HANYA 1 kalimat hasil perbaikan terbaik saja tanpa pengantar, tanpa daftar opsi/pilihan, dan tanpa tanda kutip.\n\nTeks asli:\n${rawText}`;
 
