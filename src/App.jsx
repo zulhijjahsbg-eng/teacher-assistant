@@ -144,7 +144,16 @@ async function callAIAssist(rawText, contextLabel) {
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
   });
-  if (!response.ok) throw new Error('AI Assist request failed');
+  if (!response.ok) {
+    let detail = `HTTP ${response.status}`;
+    try {
+      const errData = await response.json();
+      detail = errData?.error?.message || detail;
+    } catch {
+      // Abaikan jika body bukan JSON
+    }
+    throw new Error(`AI Assist gagal: ${detail}`);
+  }
   const data = await response.json();
   const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
   if (!text) throw new Error('Empty AI response');
@@ -1549,8 +1558,8 @@ function ObservationView({ classes, students, observations, setObservations, sho
       const res = await callAIAssist(note, 'Observasi Sikap Siswa');
       setNote(res);
       showToast('Deskripsi dirapikan AI Assist');
-    } catch {
-      showToast('AI Assist gagal dihubungi', 'error');
+    } catch (err) {
+      showToast(err?.message ||'AI Assist gagal dihubungi', 'error');
     }
   };
 
@@ -1958,8 +1967,8 @@ function DevelopmentView({ classes, students, developments, setDevelopments, sho
       const res = await callAIAssist(note, 'Perkembangan Belajar Siswa');
       setNote(res);
       showToast('Catatan perkembangan dirapikan AI Assist');
-    } catch {
-      showToast('AI Assist gagal dihubungi', 'error');
+    } catch (err) {
+      showToast(err?.message || 'AI Assist gagal dihubungi', 'error');
     }
   };
 
