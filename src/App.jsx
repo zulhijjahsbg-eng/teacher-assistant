@@ -136,7 +136,7 @@ async function callAIAssist(rawText, contextLabel) {
   if (!apiKey) {
     throw new Error('API Key belum terbaca di Vercel');
   }
-  const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`;
+  const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${apiKey}`;
   const prompt = `Rapikan redaksi kalimat berikut untuk keperluan ${contextLabel} administrasi guru madrasah. Gunakan bahasa Indonesia yang formal, objektif, dan profesional tanpa mengarang fakta baru. Kembalikan HANYA 1 kalimat hasil perbaikan terbaik saja tanpa pengantar, tanpa daftar opsi/pilihan, dan tanpa tanda kutip.\n\nTeks asli:\n${rawText}`;
 
   const response = await fetch(apiUrl, {
